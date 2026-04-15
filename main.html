@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>✨ Glow DP · Pair & Change</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b0b0f;
+      background-image: radial-gradient(circle at 30% 40%, #1a1025 0%, #030305 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .glass-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(10, 10, 20, 0.35);
+      backdrop-filter: blur(15px) saturate(180%);
+      -webkit-backdrop-filter: blur(15px) saturate(180%);
+      border-radius: 48px;
+      padding: 30px 24px 36px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 
+                  0 0 0 1px rgba(255, 70, 150, 0.15),
+                  0 0 35px rgba(0, 200, 255, 0.2);
+      border: 1px solid rgba(255, 100, 200, 0.2);
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #ff3c6a, #b83af0, #3a8cff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 10px #ff4d7a, 0 0 20px #aa3aff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 i {
+      color: #ffa0c0;
+      text-shadow: 0 0 18px #ff3366;
+    }
+
+    .subhead {
+      color: #bfc9ff;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+      border-left: 4px solid #3ab4ff;
+      padding-left: 16px;
+      text-shadow: 0 0 5px #00b7ff;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .step {
+      text-align: center;
+      flex: 1;
+    }
+
+    .step .circle {
+      width: 34px;
+      height: 34px;
+      background: #1e1a3a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      color: #bbb;
+      border: 2px solid #4f3b8a;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .step.active .circle {
+      background: #b83af0;
+      border-color: #ff85c8;
+      color: white;
+      box-shadow: 0 0 22px #c13bff;
+    }
+
+    .step .label {
+      font-size: 0.75rem;
+      color: #b0b0e0;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .input-group {
+      margin: 22px 0 28px;
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #d9c9ff;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-shadow: 0 0 8px #b266ff;
+    }
+
+    .input-label i {
+      color: #25d366;
+      text-shadow: 0 0 15px #1ebea5;
+    }
+
+    .whatsapp-input {
+      width: 100%;
+      background: rgba(15, 12, 30, 0.7);
+      border: 1.5px solid #6d4aff;
+      border-radius: 60px;
+      padding: 16px 22px;
+      font-size: 1.1rem;
+      color: white;
+      outline: none;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 15px #3f2b7a, inset 0 0 8px #1e1a3a;
+    }
+
+    .whatsapp-input:focus {
+      border-color: #ff50b0;
+      box-shadow: 0 0 25px #ff4d9e, 0 0 8px #6f2dff;
+      background: rgba(20, 14, 45, 0.8);
+    }
+
+    .whatsapp-input::placeholder {
+      color: #ab9eda;
+    }
+
+    .pairing-code-box {
+      background: #0c0b1a;
+      border-radius: 32px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 2px solid #b83af0;
+      box-shadow: 0 0 45px #c13bff;
+      margin: 20px 0 25px;
+    }
+
+    .code-number {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: 12px;
+      color: white;
+      text-shadow: 0 0 30px cyan;
+      font-family: 'Courier New', monospace;
+    }
+
+    .upload-zone {
+      background: rgba(18, 20, 32, 0.5);
+      backdrop-filter: blur(8px);
+      border: 2.5px dashed rgba(220, 100, 255, 0.6);
+      border-radius: 32px;
+      padding: 35px 18px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 0, 100, 0.3), inset 0 0 8px #1e2a5a;
+      margin-bottom: 24px;
+    }
+
+    .upload-zone i {
+      font-size: 50px;
+      background: linear-gradient(45deg, #ff4770, #b266ff, #2aa0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px #ff3b6f);
+    }
+
+    .upload-text {
+      color: #f0e7ff;
+      font-weight: 600;
+      font-size: 1.2rem;
+      text-shadow: 0 0 12px #bb5eff;
+    }
+
+    .upload-hint {
+      color: #9bb2ff;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .preview-area {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 20px 0 22px;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 64px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 80, 150, 0.3);
+    }
+
+    .avatar-preview {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #0f1022;
+      box-shadow: 0 0 0 3px rgba(255, 60, 200, 0.6), 0 0 30px #ff3399;
+      overflow: hidden;
+      border: 2px solid rgba(255, 220, 255, 0.5);
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .neon-btn {
+      background: rgba(20, 15, 35, 0.7);
+      border: 1.5px solid #ff4d7a;
+      border-radius: 100px;
+      padding: 16px 10px;
+      width: 100%;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      box-shadow: 0 0 20px #ff2a5e, 0 5px 0 #3a0055, 0 8px 20px black;
+      transition: all 0.15s;
+      text-shadow: 0 0 18px cyan;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .neon-btn i {
+      color: #6ef0a0;
+      text-shadow: 0 0 20px #0f0;
+    }
+
+    .neon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 28px #ff0077, 0 2px 0 #2e0040;
+    }
+
+    .neon-btn:disabled {
+      opacity: 0.45;
+      transform: none;
+      box-shadow: 0 0 12px gray;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #statusMsg {
+      color: #ffb3d9;
+      margin-top: 16px;
+      text-align: center;
+      min-height: 24px;
+      text-shadow: 0 0 5px magenta;
+    }
+  </style>
+</head>
+<body>
+<div class="glass-card">
+  <h1>
+    <i class="fas fa-crown"></i> DP<span style="font-weight:300;">_</span>GLOW
+  </h1>
+  <div class="subhead">
+    <i class="fas fa-link"></i> Pairing Code · No QR · HD Crop නැති
+  </div>
+
+  <!-- Step Indicator -->
+  <div class="step-indicator">
+    <div class="step" id="step1Indicator"><div class="circle">1</div><div class="label">Get Code</div></div>
+    <div class="step" id="step2Indicator"><div class="circle">2</div><div class="label">Pair Device</div></div>
+    <div class="step" id="step3Indicator"><div class="circle">3</div><div class="label">Upload DP</div></div>
+  </div>
+
+  <!-- Panel 1: Phone Number & Get Code -->
+  <div id="panel1" class="panel active">
+    <div class="input-group">
+      <div class="input-label"><i class="fab fa-whatsapp"></i> WhatsApp අංකය (රටේ කේතය සමග)</div>
+      <input type="tel" class="whatsapp-input" id="waNumber" placeholder="947XXXXXXXX" value="">
+    </div>
+    <button class="neon-btn" id="getCodeBtn"><i class="fas fa-key"></i> Pairing Code ගන්න <i class="fas fa-arrow-right"></i></button>
+  </div>
+
+  <!-- Panel 2: Pairing Code Display -->
+  <div id="panel2" class="panel">
+    <div style="margin-bottom: 10px; text-align:center; color:#bfc9ff;"><i class="fas fa-mobile-alt"></i> WhatsApp App එකේ මෙම කේතය ඇතුළත් කරන්න</div>
+    <div class="pairing-code-box">
+      <div class="code-number" id="pairingCodeDisplay">--------</div>
+    </div>
+    <div style="font-size:0.9rem; color:#bbbbff; margin-bottom:20px; text-align:center;">Settings → Linked Devices → Link a Device</div>
+    <button class="neon-btn" id="iHavePairedBtn"><i class="fas fa-check-circle"></i> මම Pair කළා, ඉදිරියට <i class="fas fa-arrow-right"></i></button>
+    <button class="neon-btn" id="backToPhoneBtn" style="background:transparent; box-shadow:none; border-color:#555; margin-top:12px;"><i class="fas fa-arrow-left"></i> නැවත අංකය ඇතුළත් කරන්න</button>
+  </div>
+
+  <!-- Panel 3: Upload Photo & Update DP -->
+  <div id="panel3" class="panel">
+    <div class="upload-zone" id="uploadZone">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <div class="upload-text">📸 Photo එක තෝරන්න</div>
+      <div class="upload-hint">PNG, JPG (max 10MB) · crop නොවී upload වේ</div>
+      <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp, image/jpg" hidden>
+    </div>
+    <div class="preview-area hidden" id="previewBox">
+      <div class="avatar-preview"><img id="previewImg" src="" alt="preview"></div>
+      <div class="preview-info"><p><i class="fas fa-image"></i> තෝරාගත් රූපය</p><p class="file-name" id="fileNameDisplay">—</p></div>
+    </div>
+    <button class="neon-btn" id="updateDPBtn"><i class="fas fa-sync-alt"></i> DP Update කරන්න</button>
+    <button class="neon-btn" id="logoutBtn" style="background:transparent; box-shadow:none; border-color:#555; margin-top:15px; font-size:1rem;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+
+  <div id="statusMsg"></div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- CONFIGURATION ----------
+    // ⚠️ ඔබගේ Backend URL එක මෙතනින් යොදන්න (උදා: https://your-backend.onrender.com)
+    const API_BASE_URL = 'https://your-backend-url.com'; 
+
+    // ---------- DOM Elements ----------
+    const panel1 = document.getElementById('panel1');
+    const panel2 = document.getElementById('panel2');
+    const panel3 = document.getElementById('panel3');
+    const step1 = document.getElementById('step1Indicator');
+    const step2 = document.getElementById('step2Indicator');
+    const step3 = document.getElementById('step3Indicator');
+    const waNumberInput = document.getElementById('waNumber');
+    const getCodeBtn = document.getElementById('getCodeBtn');
+    const pairingCodeDisplay = document.getElementById('pairingCodeDisplay');
+    const iHavePairedBtn = document.getElementById('iHavePairedBtn');
+    const backToPhoneBtn = document.getElementById('backToPhoneBtn');
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const updateDPBtn = document.getElementById('updateDPBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // State
+    let currentStep = 1;
+    let currentPhoneNumber = '';
+    let selectedFile = null;
+
+    function setStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.style.color = isError ? '#ffa7a7' : '#ffb3d9';
+    }
+
+    function showPanel(step) {
+      panel1.classList.remove('active');
+      panel2.classList.remove('active');
+      panel3.classList.remove('active');
+      step1.classList.remove('active');
+      step2.classList.remove('active');
+      step3.classList.remove('active');
+      if (step === 1) { panel1.classList.add('active'); step1.classList.add('active'); }
+      else if (step === 2) { panel2.classList.add('active'); step1.classList.add('active'); step2.classList.add('active'); }
+      else if (step === 3) { panel3.classList.add('active'); step1.classList.add('active'); step2.classList.add('active'); step3.classList.add('active'); }
+      currentStep = step;
+    }
+
+    // Step 1: Get Pairing Code
+    getCodeBtn.addEventListener('click', async () => {
+      const rawNumber = waNumberInput.value.trim();
+      if (!rawNumber) return setStatus('WhatsApp අංකය ඇතුළත් කරන්න.', true);
+      const phoneNumber = rawNumber.replace(/\D/g, '');
+      if (phoneNumber.length < 10) return setStatus('වලංගු අංකයක් ඇතුළත් කරන්න.', true);
+      
+      currentPhoneNumber = phoneNumber;
+      getCodeBtn.disabled = true;
+      setStatus('Pairing Code එක උත්පාදනය වෙමින්...', false);
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/code?number=${phoneNumber}`);
+        const data = await response.json();
+        if (!response.ok || !data.code) throw new Error(data.error || 'Code එක ලබා ගත නොහැක.');
+        pairingCodeDisplay.textContent = data.code;
+        showPanel(2);
+        setStatus('✅ Pairing Code එක සාර්ථකයි!', false);
+      } catch (error) {
+        setStatus('දෝෂය: ' + error.message, true);
+      } finally {
+        getCodeBtn.disabled = false;
+      }
+    });
+
+    // Back to phone input
+    backToPhoneBtn.addEventListener('click', () => {
+      showPanel(1);
+      setStatus('', false);
+    });
+
+    // Step 2 -> Step 3 (User claims paired)
+    iHavePairedBtn.addEventListener('click', () => {
+      showPanel(3);
+      setStatus('දැන් Photo එක upload කර DP update කරන්න.', false);
+    });
+
+    // Upload handling
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.style.borderColor = '#ff85c8'; });
+    uploadZone.addEventListener('dragleave', () => { uploadZone.style.borderColor = 'rgba(220, 100, 255, 0.6)'; });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = 'rgba(220, 100, 255, 0.6)';
+      const files = e.dataTransfer.files;
+      if (files.length) handleFile(files[0]);
+    });
+    fileInput.addEventListener('change', (e) => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) return setStatus('Image file එකක් තෝරන්න.', true);
+      if (file.size > 10 * 1024 * 1024) return setStatus('10MB ට වඩා විශාලයි.', true);
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        fileNameDisplay.textContent = file.name;
+        previewBox.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Step 3: Update DP
+    updateDPBtn.addEventListener('click', async () => {
+      if (!selectedFile) return setStatus('මුලින්ම photo එකක් තෝරන්න.', true);
+      if (!currentPhoneNumber) return setStatus('Session එක නැති වී ඇත. නැවත පටන් ගන්න.', true);
+      
+      updateDPBtn.disabled = true;
+      setStatus('WhatsApp DP එක update වෙමින්... (HD, crop නැති)', false);
+      
+      const formData = new FormData();
+      formData.append('photo', selectedFile);
+      formData.append('number', currentPhoneNumber); // session owner number
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}/update-dp`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Update failed');
+        setStatus('🎉 සාර්ථකයි! ඔබගේ WhatsApp DP එක වෙනස් විය!', false);
+        // Reset preview
+        selectedFile = null;
+        previewBox.classList.add('hidden');
+        fileInput.value = '';
+      } catch (error) {
+        setStatus('දෝෂය: ' + error.message, true);
+      } finally {
+        updateDPBtn.disabled = false;
+      }
+    });
+
+    // Logout: back to start
+    logoutBtn.addEventListener('click', () => {
+      currentPhoneNumber = '';
+      selectedFile = null;
+      previewBox.classList.add('hidden');
+      waNumberInput.value = '';
+      showPanel(1);
+      setStatus('', false);
+    });
+
+  })();
+</script>
+</body>
+</html>
